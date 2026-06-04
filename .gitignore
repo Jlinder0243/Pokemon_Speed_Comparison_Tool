@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.env
+
+# Database (user data — not committed)
+*.db
+
+# Generated / intermediate
+backend/learnsets_stderr.txt
+
+# Frontend build artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Sprites (Nintendo IP — see README for how to obtain)
+sprites/
+frontend/public/sprites/
+mega/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Dev artifacts
+speed_view_prototype.jpg
+*.jpg.bak
+raw_recording.mp4
+frames_preview/
+make_gif.py
+analyze_video.py
+
+# Claude Code project files
+CLAUDE.md
+.claude/
