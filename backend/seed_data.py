@@ -1,0 +1,688 @@
+"""
+Seed data for Pokemon Champions Spread Dex.
+
+seed_pokemon(db) — called on every startup; inserts base stat rows for all 142 format-legal
+                   Pokemon if the table is empty (no-op on subsequent runs).
+
+seed(db)         — optional example data loader; populates competitive spreads sourced from
+                   Game8 and community usage stats. Not called by default — the app starts
+                   with an empty spread/team database so users build their own. Call manually
+                   or add to startup() in main.py to pre-populate for demos.
+"""
+
+POKEMON_DATA = [
+    # ── Kanto ──────────────────────────────────────────────────────────────
+    {"name": "Beedrill",        "dex_number": 15,  "types": ["Bug","Poison"],     "base_hp": 65,  "base_atk": 90,  "base_def": 40,  "base_spa": 45,  "base_spd": 80,  "base_spe": 75},
+    {"name": "Beedrill-Mega",   "dex_number": 15,  "types": ["Bug","Poison"],     "base_hp": 65,  "base_atk": 150, "base_def": 40,  "base_spa": 15,  "base_spd": 80,  "base_spe": 145},
+    {"name": "Pidgeot",         "dex_number": 18,  "types": ["Normal","Flying"],  "base_hp": 83,  "base_atk": 80,  "base_def": 75,  "base_spa": 70,  "base_spd": 70,  "base_spe": 91},
+    {"name": "Pidgeot-Mega",    "dex_number": 18,  "types": ["Normal","Flying"],  "base_hp": 83,  "base_atk": 80,  "base_def": 80,  "base_spa": 135, "base_spd": 80,  "base_spe": 121},
+    {"name": "Raichu",          "dex_number": 26,  "types": ["Electric"],         "base_hp": 60,  "base_atk": 90,  "base_def": 55,  "base_spa": 90,  "base_spd": 80,  "base_spe": 110},
+    {"name": "Raichu-Mega-X",   "dex_number": 26,  "types": ["Electric"],         "base_hp": 60,  "base_atk": 135, "base_def": 95,  "base_spa": 90,  "base_spd": 95,  "base_spe": 110},
+    {"name": "Raichu-Mega-Y",   "dex_number": 26,  "types": ["Electric"],         "base_hp": 60,  "base_atk": 100, "base_def": 55,  "base_spa": 160, "base_spd": 80,  "base_spe": 130},
+    {"name": "Clefable",        "dex_number": 36,  "types": ["Fairy"],            "base_hp": 95,  "base_atk": 70,  "base_def": 73,  "base_spa": 95,  "base_spd": 90,  "base_spe": 60},
+    {"name": "Clefable-Mega",   "dex_number": 36,  "types": ["Fairy","Flying"],   "base_hp": 95,  "base_atk": 80,  "base_def": 93,  "base_spa": 135, "base_spd": 110, "base_spe": 70},
+    {"name": "Victreebel",      "dex_number": 71,  "types": ["Grass","Poison"],   "base_hp": 80,  "base_atk": 105, "base_def": 65,  "base_spa": 100, "base_spd": 70,  "base_spe": 70},
+    {"name": "Victreebel-Mega", "dex_number": 71,  "types": ["Grass","Poison"],   "base_hp": 80,  "base_atk": 125, "base_def": 85,  "base_spa": 135, "base_spd": 95,  "base_spe": 70},
+    {"name": "Charizard",       "dex_number": 6,   "types": ["Fire","Flying"],    "base_hp": 78,  "base_atk": 84,  "base_def": 78,  "base_spa": 109, "base_spd": 85,  "base_spe": 100},
+    {"name": "Charizard-Mega-X","dex_number": 6,   "types": ["Fire","Dragon"],    "base_hp": 78,  "base_atk": 130, "base_def": 111, "base_spa": 130, "base_spd": 85,  "base_spe": 100},
+    {"name": "Charizard-Mega-Y","dex_number": 6,   "types": ["Fire","Flying"],    "base_hp": 78,  "base_atk": 104, "base_def": 78,  "base_spa": 159, "base_spd": 115, "base_spe": 100},
+    {"name": "Venusaur",        "dex_number": 3,   "types": ["Grass","Poison"],   "base_hp": 80,  "base_atk": 82,  "base_def": 83,  "base_spa": 100, "base_spd": 100, "base_spe": 80},
+    {"name": "Venusaur-Mega",   "dex_number": 3,   "types": ["Grass","Poison"],   "base_hp": 80,  "base_atk": 100, "base_def": 123, "base_spa": 122, "base_spd": 120, "base_spe": 80},
+    {"name": "Blastoise",       "dex_number": 9,   "types": ["Water"],            "base_hp": 79,  "base_atk": 83,  "base_def": 100, "base_spa": 85,  "base_spd": 105, "base_spe": 78},
+    {"name": "Blastoise-Mega",  "dex_number": 9,   "types": ["Water"],            "base_hp": 79,  "base_atk": 103, "base_def": 120, "base_spa": 135, "base_spd": 115, "base_spe": 78},
+    {"name": "Gengar",          "dex_number": 94,  "types": ["Ghost","Poison"],   "base_hp": 60,  "base_atk": 65,  "base_def": 60,  "base_spa": 130, "base_spd": 75,  "base_spe": 110},
+    {"name": "Gengar-Mega",     "dex_number": 94,  "types": ["Ghost","Poison"],   "base_hp": 60,  "base_atk": 65,  "base_def": 80,  "base_spa": 170, "base_spd": 95,  "base_spe": 130},
+    {"name": "Aerodactyl",      "dex_number": 142, "types": ["Rock","Flying"],    "base_hp": 80,  "base_atk": 105, "base_def": 65,  "base_spa": 60,  "base_spd": 75,  "base_spe": 130},
+    {"name": "Aerodactyl-Mega", "dex_number": 142, "types": ["Rock","Flying"],    "base_hp": 80,  "base_atk": 135, "base_def": 85,  "base_spa": 70,  "base_spd": 95,  "base_spe": 150},
+    {"name": "Gyarados",        "dex_number": 130, "types": ["Water","Flying"],   "base_hp": 95,  "base_atk": 125, "base_def": 79,  "base_spa": 60,  "base_spd": 100, "base_spe": 81},
+    {"name": "Gyarados-Mega",   "dex_number": 130, "types": ["Water","Dark"],     "base_hp": 95,  "base_atk": 155, "base_def": 109, "base_spa": 70,  "base_spd": 130, "base_spe": 81},
+    {"name": "Dragonite",       "dex_number": 149, "types": ["Dragon","Flying"],  "base_hp": 91,  "base_atk": 134, "base_def": 95,  "base_spa": 100, "base_spd": 100, "base_spe": 80},
+    {"name": "Dragonite-Mega",  "dex_number": 149, "types": ["Dragon","Flying"],  "base_hp": 91,  "base_atk": 124, "base_def": 115, "base_spa": 145, "base_spd": 125, "base_spe": 100},
+    {"name": "Alakazam",        "dex_number": 65,  "types": ["Psychic"],          "base_hp": 55,  "base_atk": 50,  "base_def": 45,  "base_spa": 135, "base_spd": 95,  "base_spe": 120},
+    {"name": "Alakazam-Mega",   "dex_number": 65,  "types": ["Psychic"],          "base_hp": 55,  "base_atk": 50,  "base_def": 65,  "base_spa": 175, "base_spd": 105, "base_spe": 150},
+    {"name": "Kangaskhan",      "dex_number": 115, "types": ["Normal"],           "base_hp": 105, "base_atk": 95,  "base_def": 80,  "base_spa": 40,  "base_spd": 80,  "base_spe": 90},
+    {"name": "Kangaskhan-Mega", "dex_number": 115, "types": ["Normal"],           "base_hp": 105, "base_atk": 125, "base_def": 100, "base_spa": 60,  "base_spd": 100, "base_spe": 100},
+    {"name": "Snorlax",         "dex_number": 143, "types": ["Normal"],           "base_hp": 160, "base_atk": 110, "base_def": 65,  "base_spa": 65,  "base_spd": 110, "base_spe": 30},
+    {"name": "Ninetales",       "dex_number": 38,  "types": ["Fire"],             "base_hp": 73,  "base_atk": 76,  "base_def": 75,  "base_spa": 81,  "base_spd": 100, "base_spe": 100},
+    {"name": "Arcanine",        "dex_number": 59,  "types": ["Fire"],             "base_hp": 90,  "base_atk": 110, "base_def": 80,  "base_spa": 100, "base_spd": 80,  "base_spe": 95},
+    {"name": "Slowbro",         "dex_number": 80,  "types": ["Water","Psychic"],  "base_hp": 95,  "base_atk": 75,  "base_def": 110, "base_spa": 100, "base_spd": 80,  "base_spe": 30},
+    {"name": "Slowbro-Mega",    "dex_number": 80,  "types": ["Water","Psychic"],  "base_hp": 95,  "base_atk": 75,  "base_def": 180, "base_spa": 130, "base_spd": 80,  "base_spe": 30},
+    {"name": "Starmie",         "dex_number": 121, "types": ["Water","Psychic"],  "base_hp": 60,  "base_atk": 75,  "base_def": 85,  "base_spa": 100, "base_spd": 85,  "base_spe": 115},
+    {"name": "Starmie-Mega",    "dex_number": 121, "types": ["Water","Psychic"],  "base_hp": 60,  "base_atk": 100, "base_def": 105, "base_spa": 130, "base_spd": 105, "base_spe": 120},
+    {"name": "Pinsir",          "dex_number": 127, "types": ["Bug"],              "base_hp": 65,  "base_atk": 125, "base_def": 100, "base_spa": 55,  "base_spd": 70,  "base_spe": 85},
+    {"name": "Pinsir-Mega",     "dex_number": 127, "types": ["Bug","Flying"],     "base_hp": 65,  "base_atk": 155, "base_def": 120, "base_spa": 65,  "base_spd": 90,  "base_spe": 105},
+    # ── Johto ──────────────────────────────────────────────────────────────
+    {"name": "Feraligatr",      "dex_number": 160, "types": ["Water"],            "base_hp": 85,  "base_atk": 105, "base_def": 100, "base_spa": 79,  "base_spd": 83,  "base_spe": 78},
+    {"name": "Feraligatr-Mega", "dex_number": 160, "types": ["Water","Dragon"],   "base_hp": 85,  "base_atk": 160, "base_def": 125, "base_spa": 89,  "base_spd": 93,  "base_spe": 78},
+    {"name": "Tyranitar",       "dex_number": 248, "types": ["Rock","Dark"],      "base_hp": 100, "base_atk": 134, "base_def": 110, "base_spa": 95,  "base_spd": 100, "base_spe": 61},
+    {"name": "Tyranitar-Mega",  "dex_number": 248, "types": ["Rock","Dark"],      "base_hp": 100, "base_atk": 164, "base_def": 150, "base_spa": 95,  "base_spd": 120, "base_spe": 71},
+    {"name": "Scizor",          "dex_number": 212, "types": ["Bug","Steel"],      "base_hp": 70,  "base_atk": 130, "base_def": 100, "base_spa": 55,  "base_spd": 80,  "base_spe": 65},
+    {"name": "Scizor-Mega",     "dex_number": 212, "types": ["Bug","Steel"],      "base_hp": 70,  "base_atk": 150, "base_def": 140, "base_spa": 65,  "base_spd": 100, "base_spe": 75},
+    {"name": "Heracross",       "dex_number": 214, "types": ["Bug","Fighting"],   "base_hp": 80,  "base_atk": 125, "base_def": 75,  "base_spa": 40,  "base_spd": 95,  "base_spe": 85},
+    {"name": "Heracross-Mega",  "dex_number": 214, "types": ["Bug","Fighting"],   "base_hp": 80,  "base_atk": 185, "base_def": 115, "base_spa": 40,  "base_spd": 105, "base_spe": 75},
+    {"name": "Skarmory",        "dex_number": 227, "types": ["Steel","Flying"],   "base_hp": 65,  "base_atk": 80,  "base_def": 140, "base_spa": 40,  "base_spd": 70,  "base_spe": 70},
+    {"name": "Skarmory-Mega",   "dex_number": 227, "types": ["Steel","Flying"],   "base_hp": 65,  "base_atk": 140, "base_def": 110, "base_spa": 40,  "base_spd": 100, "base_spe": 110},
+    {"name": "Houndoom",        "dex_number": 229, "types": ["Dark","Fire"],      "base_hp": 75,  "base_atk": 90,  "base_def": 50,  "base_spa": 110, "base_spd": 80,  "base_spe": 95},
+    {"name": "Houndoom-Mega",   "dex_number": 229, "types": ["Dark","Fire"],      "base_hp": 75,  "base_atk": 90,  "base_def": 90,  "base_spa": 140, "base_spd": 90,  "base_spe": 115},
+    {"name": "Ampharos",        "dex_number": 181, "types": ["Electric"],         "base_hp": 90,  "base_atk": 75,  "base_def": 85,  "base_spa": 115, "base_spd": 90,  "base_spe": 55},
+    {"name": "Ampharos-Mega",   "dex_number": 181, "types": ["Electric","Dragon"],"base_hp": 90,  "base_atk": 95,  "base_def": 105, "base_spa": 165, "base_spd": 110, "base_spe": 45},
+    {"name": "Azumarill",       "dex_number": 184, "types": ["Water","Fairy"],    "base_hp": 100, "base_atk": 50,  "base_def": 80,  "base_spa": 60,  "base_spd": 80,  "base_spe": 50},
+    {"name": "Steelix",         "dex_number": 208, "types": ["Steel","Ground"],   "base_hp": 75,  "base_atk": 85,  "base_def": 200, "base_spa": 55,  "base_spd": 65,  "base_spe": 30},
+    {"name": "Steelix-Mega",    "dex_number": 208, "types": ["Steel","Ground"],   "base_hp": 75,  "base_atk": 125, "base_def": 230, "base_spa": 55,  "base_spd": 95,  "base_spe": 30},
+    {"name": "Politoed",        "dex_number": 186, "types": ["Water"],            "base_hp": 90,  "base_atk": 75,  "base_def": 75,  "base_spa": 90,  "base_spd": 100, "base_spe": 70},
+    {"name": "Meganium",        "dex_number": 154, "types": ["Grass"],            "base_hp": 80,  "base_atk": 82,  "base_def": 100, "base_spa": 83,  "base_spd": 100, "base_spe": 80},
+    {"name": "Meganium-Mega",   "dex_number": 154, "types": ["Grass","Fairy"],    "base_hp": 80,  "base_atk": 92,  "base_def": 115, "base_spa": 143, "base_spd": 115, "base_spe": 80},
+    # ── Hoenn ──────────────────────────────────────────────────────────────
+    {"name": "Sharpedo",        "dex_number": 319, "types": ["Water","Dark"],     "base_hp": 70,  "base_atk": 120, "base_def": 40,  "base_spa": 95,  "base_spd": 40,  "base_spe": 95},
+    {"name": "Sharpedo-Mega",   "dex_number": 319, "types": ["Water","Dark"],     "base_hp": 70,  "base_atk": 140, "base_def": 70,  "base_spa": 110, "base_spd": 65,  "base_spe": 105},
+    {"name": "Camerupt",        "dex_number": 323, "types": ["Fire","Ground"],    "base_hp": 70,  "base_atk": 100, "base_def": 70,  "base_spa": 105, "base_spd": 75,  "base_spe": 40},
+    {"name": "Camerupt-Mega",   "dex_number": 323, "types": ["Fire","Ground"],    "base_hp": 70,  "base_atk": 120, "base_def": 100, "base_spa": 145, "base_spd": 105, "base_spe": 20},
+    {"name": "Chimecho",        "dex_number": 358, "types": ["Psychic"],          "base_hp": 65,  "base_atk": 50,  "base_def": 70,  "base_spa": 95,  "base_spd": 80,  "base_spe": 65},
+    {"name": "Chimecho-Mega",   "dex_number": 358, "types": ["Psychic","Steel"],  "base_hp": 75,  "base_atk": 50,  "base_def": 110, "base_spa": 135, "base_spd": 120, "base_spe": 65},
+    {"name": "Glalie",          "dex_number": 362, "types": ["Ice"],              "base_hp": 80,  "base_atk": 80,  "base_def": 80,  "base_spa": 80,  "base_spd": 80,  "base_spe": 80},
+    {"name": "Glalie-Mega",     "dex_number": 362, "types": ["Ice"],              "base_hp": 80,  "base_atk": 120, "base_def": 80,  "base_spa": 120, "base_spd": 80,  "base_spe": 100},
+    {"name": "Pelipper",        "dex_number": 279, "types": ["Water","Flying"],   "base_hp": 60,  "base_atk": 50,  "base_def": 100, "base_spa": 95,  "base_spd": 70,  "base_spe": 65},
+    {"name": "Gardevoir",       "dex_number": 282, "types": ["Psychic","Fairy"],  "base_hp": 68,  "base_atk": 65,  "base_def": 65,  "base_spa": 125, "base_spd": 115, "base_spe": 80},
+    {"name": "Gardevoir-Mega",  "dex_number": 282, "types": ["Psychic","Fairy"],  "base_hp": 68,  "base_atk": 85,  "base_def": 65,  "base_spa": 165, "base_spd": 135, "base_spe": 100},
+    {"name": "Milotic",         "dex_number": 350, "types": ["Water"],            "base_hp": 95,  "base_atk": 60,  "base_def": 79,  "base_spa": 100, "base_spd": 125, "base_spe": 81},
+    {"name": "Torkoal",         "dex_number": 324, "types": ["Fire"],             "base_hp": 70,  "base_atk": 85,  "base_def": 140, "base_spa": 85,  "base_spd": 70,  "base_spe": 20},
+    {"name": "Absol",           "dex_number": 359, "types": ["Dark"],             "base_hp": 65,  "base_atk": 130, "base_def": 60,  "base_spa": 75,  "base_spd": 60,  "base_spe": 75},
+    {"name": "Absol-Mega",      "dex_number": 359, "types": ["Dark"],             "base_hp": 65,  "base_atk": 150, "base_def": 60,  "base_spa": 115, "base_spd": 60,  "base_spe": 115},
+    {"name": "Aggron",          "dex_number": 306, "types": ["Steel","Rock"],     "base_hp": 70,  "base_atk": 110, "base_def": 180, "base_spa": 60,  "base_spd": 60,  "base_spe": 50},
+    {"name": "Aggron-Mega",     "dex_number": 306, "types": ["Steel"],            "base_hp": 70,  "base_atk": 140, "base_def": 230, "base_spa": 60,  "base_spd": 80,  "base_spe": 50},
+    {"name": "Altaria",         "dex_number": 334, "types": ["Dragon","Flying"],  "base_hp": 75,  "base_atk": 70,  "base_def": 90,  "base_spa": 70,  "base_spd": 105, "base_spe": 80},
+    {"name": "Altaria-Mega",    "dex_number": 334, "types": ["Dragon","Fairy"],   "base_hp": 75,  "base_atk": 110, "base_def": 110, "base_spa": 110, "base_spd": 105, "base_spe": 80},
+    {"name": "Manectric",       "dex_number": 310, "types": ["Electric"],         "base_hp": 70,  "base_atk": 75,  "base_def": 60,  "base_spa": 105, "base_spd": 60,  "base_spe": 105},
+    {"name": "Manectric-Mega",  "dex_number": 310, "types": ["Electric"],         "base_hp": 70,  "base_atk": 75,  "base_def": 80,  "base_spa": 135, "base_spd": 80,  "base_spe": 135},
+    {"name": "Medicham",        "dex_number": 308, "types": ["Fighting","Psychic"],"base_hp": 60,  "base_atk": 60,  "base_def": 75,  "base_spa": 60,  "base_spd": 75,  "base_spe": 80},
+    {"name": "Medicham-Mega",   "dex_number": 308, "types": ["Fighting","Psychic"],"base_hp": 60,  "base_atk": 100, "base_def": 85,  "base_spa": 80,  "base_spd": 85,  "base_spe": 100},
+    {"name": "Banette",         "dex_number": 354, "types": ["Ghost"],            "base_hp": 64,  "base_atk": 115, "base_def": 65,  "base_spa": 83,  "base_spd": 63,  "base_spe": 65},
+    {"name": "Banette-Mega",    "dex_number": 354, "types": ["Ghost"],            "base_hp": 64,  "base_atk": 165, "base_def": 75,  "base_spa": 93,  "base_spd": 83,  "base_spe": 75},
+    {"name": "Sableye",         "dex_number": 302, "types": ["Dark","Ghost"],     "base_hp": 50,  "base_atk": 75,  "base_def": 75,  "base_spa": 65,  "base_spd": 65,  "base_spe": 50},
+    {"name": "Sableye-Mega",    "dex_number": 302, "types": ["Dark","Ghost"],     "base_hp": 50,  "base_atk": 85,  "base_def": 125, "base_spa": 85,  "base_spd": 115, "base_spe": 20},
+    {"name": "Abomasnow",       "dex_number": 460, "types": ["Grass","Ice"],      "base_hp": 90,  "base_atk": 92,  "base_def": 75,  "base_spa": 92,  "base_spd": 85,  "base_spe": 60},
+    {"name": "Abomasnow-Mega", "dex_number": 460, "types": ["Grass","Ice"],      "base_hp": 90,  "base_atk": 132, "base_def": 105, "base_spa": 132, "base_spd": 105, "base_spe": 30},
+    # ── Sinnoh ─────────────────────────────────────────────────────────────
+    {"name": "Garchomp",        "dex_number": 445, "types": ["Dragon","Ground"],  "base_hp": 108, "base_atk": 130, "base_def": 95,  "base_spa": 80,  "base_spd": 85,  "base_spe": 102},
+    {"name": "Garchomp-Mega",   "dex_number": 445, "types": ["Dragon","Ground"],  "base_hp": 108, "base_atk": 170, "base_def": 115, "base_spa": 120, "base_spd": 95,  "base_spe": 92},
+    {"name": "Lucario",         "dex_number": 448, "types": ["Fighting","Steel"], "base_hp": 70,  "base_atk": 110, "base_def": 70,  "base_spa": 115, "base_spd": 70,  "base_spe": 90},
+    {"name": "Lucario-Mega",    "dex_number": 448, "types": ["Fighting","Steel"], "base_hp": 70,  "base_atk": 145, "base_def": 88,  "base_spa": 140, "base_spd": 70,  "base_spe": 112},
+    {"name": "Weavile",         "dex_number": 461, "types": ["Dark","Ice"],       "base_hp": 70,  "base_atk": 120, "base_def": 65,  "base_spa": 45,  "base_spd": 85,  "base_spe": 125},
+    {"name": "Froslass",        "dex_number": 478, "types": ["Ice","Ghost"],      "base_hp": 70,  "base_atk": 80,  "base_def": 70,  "base_spa": 80,  "base_spd": 70,  "base_spe": 110},
+    {"name": "Froslass-Mega",   "dex_number": 478, "types": ["Ice","Ghost"],      "base_hp": 70,  "base_atk": 80,  "base_def": 70,  "base_spa": 140, "base_spd": 100, "base_spe": 120},
+    {"name": "Gallade",         "dex_number": 475, "types": ["Psychic","Fighting"],"base_hp": 68, "base_atk": 125, "base_def": 65,  "base_spa": 65,  "base_spd": 115, "base_spe": 80},
+    {"name": "Gallade-Mega",    "dex_number": 475, "types": ["Psychic","Fighting"],"base_hp": 68, "base_atk": 165, "base_def": 95,  "base_spa": 65,  "base_spd": 115, "base_spe": 110},
+    {"name": "Lopunny",         "dex_number": 428, "types": ["Normal"],           "base_hp": 65,  "base_atk": 76,  "base_def": 84,  "base_spa": 54,  "base_spd": 96,  "base_spe": 105},
+    {"name": "Lopunny-Mega",    "dex_number": 428, "types": ["Normal","Fighting"],"base_hp": 65,  "base_atk": 136, "base_def": 94,  "base_spa": 54,  "base_spd": 96,  "base_spe": 135},
+    {"name": "Rotom-Wash",      "dex_number": 479, "types": ["Electric","Water"], "base_hp": 50,  "base_atk": 65,  "base_def": 107, "base_spa": 105, "base_spd": 107, "base_spe": 86},
+    {"name": "Rotom-Heat",      "dex_number": 479, "types": ["Electric","Fire"],  "base_hp": 50,  "base_atk": 65,  "base_def": 107, "base_spa": 105, "base_spd": 107, "base_spe": 86},
+    {"name": "Rotom-Frost",     "dex_number": 479, "types": ["Electric","Ice"],   "base_hp": 50,  "base_atk": 65,  "base_def": 107, "base_spa": 105, "base_spd": 107, "base_spe": 86},
+    {"name": "Rotom-Fan",       "dex_number": 479, "types": ["Electric","Flying"],"base_hp": 50,  "base_atk": 65,  "base_def": 107, "base_spa": 105, "base_spd": 107, "base_spe": 86},
+    {"name": "Rotom-Mow",       "dex_number": 479, "types": ["Electric","Grass"], "base_hp": 50,  "base_atk": 65,  "base_def": 107, "base_spa": 105, "base_spd": 107, "base_spe": 86},
+    {"name": "Mamoswine",       "dex_number": 473, "types": ["Ice","Ground"],     "base_hp": 110, "base_atk": 130, "base_def": 80,  "base_spa": 70,  "base_spd": 60,  "base_spe": 80},
+    {"name": "Gliscor",         "dex_number": 472, "types": ["Ground","Flying"],  "base_hp": 75,  "base_atk": 95,  "base_def": 125, "base_spa": 45,  "base_spd": 75,  "base_spe": 95},
+    {"name": "Rhyperior",       "dex_number": 464, "types": ["Ground","Rock"],    "base_hp": 115, "base_atk": 140, "base_def": 130, "base_spa": 55,  "base_spd": 55,  "base_spe": 40},
+    # ── Unova ──────────────────────────────────────────────────────────────
+    {"name": "Emboar",          "dex_number": 500, "types": ["Fire","Fighting"],  "base_hp": 110, "base_atk": 123, "base_def": 65,  "base_spa": 100, "base_spd": 65,  "base_spe": 65},
+    {"name": "Emboar-Mega",     "dex_number": 500, "types": ["Fire","Fighting"],  "base_hp": 110, "base_atk": 148, "base_def": 75,  "base_spa": 110, "base_spd": 110, "base_spe": 75},
+    {"name": "Audino",          "dex_number": 531, "types": ["Normal"],           "base_hp": 103, "base_atk": 60,  "base_def": 86,  "base_spa": 60,  "base_spd": 86,  "base_spe": 50},
+    {"name": "Audino-Mega",     "dex_number": 531, "types": ["Normal","Fairy"],   "base_hp": 103, "base_atk": 60,  "base_def": 126, "base_spa": 80,  "base_spd": 126, "base_spe": 50},
+    {"name": "Excadrill",       "dex_number": 530, "types": ["Ground","Steel"],   "base_hp": 110, "base_atk": 135, "base_def": 60,  "base_spa": 50,  "base_spd": 65,  "base_spe": 88},
+    {"name": "Excadrill-Mega", "dex_number": 530, "types": ["Ground","Steel"],   "base_hp": 110, "base_atk": 165, "base_def": 100, "base_spa": 65,  "base_spd": 65,  "base_spe": 103},
+    {"name": "Whimsicott",      "dex_number": 547, "types": ["Grass","Fairy"],    "base_hp": 60,  "base_atk": 67,  "base_def": 85,  "base_spa": 77,  "base_spd": 75,  "base_spe": 116},
+    {"name": "Hydreigon",       "dex_number": 635, "types": ["Dark","Dragon"],    "base_hp": 92,  "base_atk": 105, "base_def": 90,  "base_spa": 125, "base_spd": 90,  "base_spe": 98},
+    {"name": "Volcarona",       "dex_number": 637, "types": ["Bug","Fire"],       "base_hp": 85,  "base_atk": 60,  "base_def": 65,  "base_spa": 135, "base_spd": 105, "base_spe": 100},
+    {"name": "Conkeldurr",      "dex_number": 534, "types": ["Fighting"],         "base_hp": 105, "base_atk": 140, "base_def": 95,  "base_spa": 55,  "base_spd": 65,  "base_spe": 45},
+    {"name": "Reuniclus",       "dex_number": 579, "types": ["Psychic"],          "base_hp": 110, "base_atk": 65,  "base_def": 75,  "base_spa": 125, "base_spd": 85,  "base_spe": 30},
+    {"name": "Zoroark",         "dex_number": 571, "types": ["Dark"],             "base_hp": 60,  "base_atk": 105, "base_def": 60,  "base_spa": 120, "base_spd": 60,  "base_spe": 105},
+    {"name": "Chandelure",      "dex_number": 609, "types": ["Ghost","Fire"],     "base_hp": 60,  "base_atk": 55,  "base_def": 90,  "base_spa": 145, "base_spd": 90,  "base_spe": 80},
+    {"name": "Chandelure-Mega", "dex_number": 609, "types": ["Ghost","Fire"],     "base_hp": 60,  "base_atk": 75,  "base_def": 110, "base_spa": 175, "base_spd": 110, "base_spe": 90},
+    {"name": "Golurk",          "dex_number": 622, "types": ["Ground","Ghost"],   "base_hp": 89,  "base_atk": 124, "base_def": 80,  "base_spa": 55,  "base_spd": 80,  "base_spe": 55},
+    {"name": "Golurk-Mega",     "dex_number": 622, "types": ["Ground","Ghost"],   "base_hp": 89,  "base_atk": 159, "base_def": 105, "base_spa": 70,  "base_spd": 105, "base_spe": 55},
+    {"name": "Krookodile",      "dex_number": 553, "types": ["Ground","Dark"],    "base_hp": 95,  "base_atk": 117, "base_def": 80,  "base_spa": 65,  "base_spd": 70,  "base_spe": 92},
+    # ── Kalos ──────────────────────────────────────────────────────────────
+    {"name": "Chesnaught",      "dex_number": 652, "types": ["Grass","Fighting"], "base_hp": 88,  "base_atk": 107, "base_def": 122, "base_spa": 74,  "base_spd": 75,  "base_spe": 64},
+    {"name": "Chesnaught-Mega", "dex_number": 652, "types": ["Grass","Fighting"], "base_hp": 88,  "base_atk": 137, "base_def": 172, "base_spa": 74,  "base_spd": 115, "base_spe": 44},
+    {"name": "Aegislash",       "dex_number": 681, "types": ["Steel","Ghost"],    "base_hp": 60,  "base_atk": 50,  "base_def": 150, "base_spa": 50,  "base_spd": 150, "base_spe": 60},
+    {"name": "Talonflame",      "dex_number": 663, "types": ["Fire","Flying"],    "base_hp": 78,  "base_atk": 81,  "base_def": 71,  "base_spa": 74,  "base_spd": 69,  "base_spe": 126},
+    {"name": "Sylveon",         "dex_number": 700, "types": ["Fairy"],            "base_hp": 95,  "base_atk": 65,  "base_def": 65,  "base_spa": 110, "base_spd": 130, "base_spe": 60},
+    {"name": "Floette-Eternal", "dex_number": 670, "types": ["Fairy"],            "base_hp": 74,  "base_atk": 65,  "base_def": 67,  "base_spa": 125, "base_spd": 128, "base_spe": 92},
+    {"name": "Floette-Mega",    "dex_number": 670, "types": ["Fairy"],            "base_hp": 74,  "base_atk": 85,  "base_def": 87,  "base_spa": 155, "base_spd": 148, "base_spe": 102},
+    {"name": "Noivern",         "dex_number": 715, "types": ["Flying","Dragon"],  "base_hp": 85,  "base_atk": 70,  "base_def": 80,  "base_spa": 97,  "base_spd": 80,  "base_spe": 123},
+    {"name": "Goodra",          "dex_number": 706, "types": ["Dragon"],           "base_hp": 90,  "base_atk": 100, "base_def": 70,  "base_spa": 110, "base_spd": 150, "base_spe": 80},
+    {"name": "Meowstic",        "dex_number": 678, "types": ["Psychic"],          "base_hp": 74,  "base_atk": 48,  "base_def": 76,  "base_spa": 83,  "base_spd": 81,  "base_spe": 104},
+    {"name": "Meowstic-Mega-M", "dex_number": 678, "types": ["Psychic"],          "base_hp": 74,  "base_atk": 48,  "base_def": 76,  "base_spa": 143, "base_spd": 101, "base_spe": 124},
+    {"name": "Meowstic-Mega-F", "dex_number": 678, "types": ["Psychic"],          "base_hp": 74,  "base_atk": 48,  "base_def": 76,  "base_spa": 83,  "base_spd": 81,  "base_spe": 104},
+    {"name": "Hawlucha",        "dex_number": 701, "types": ["Fighting","Flying"],"base_hp": 78,  "base_atk": 92,  "base_def": 75,  "base_spa": 74,  "base_spd": 63,  "base_spe": 118},
+    {"name": "Hawlucha-Mega",   "dex_number": 701, "types": ["Fighting","Flying"],"base_hp": 78,  "base_atk": 137, "base_def": 100, "base_spa": 74,  "base_spd": 93,  "base_spe": 118},
+    {"name": "Trevenant",       "dex_number": 709, "types": ["Ghost","Grass"],    "base_hp": 85,  "base_atk": 110, "base_def": 76,  "base_spa": 65,  "base_spd": 82,  "base_spe": 56},
+    {"name": "Delphox",         "dex_number": 655, "types": ["Fire","Psychic"],   "base_hp": 75,  "base_atk": 69,  "base_def": 72,  "base_spa": 114, "base_spd": 100, "base_spe": 104},
+    {"name": "Delphox-Mega",    "dex_number": 655, "types": ["Fire","Psychic"],   "base_hp": 75,  "base_atk": 69,  "base_def": 72,  "base_spa": 159, "base_spd": 125, "base_spe": 134},
+    {"name": "Greninja",        "dex_number": 658, "types": ["Water","Dark"],     "base_hp": 72,  "base_atk": 95,  "base_def": 67,  "base_spa": 103, "base_spd": 71,  "base_spe": 122},
+    {"name": "Greninja-Mega",   "dex_number": 658, "types": ["Water","Dark"],     "base_hp": 72,  "base_atk": 125, "base_def": 77,  "base_spa": 133, "base_spd": 81,  "base_spe": 142},
+    {"name": "Pangoro",         "dex_number": 675, "types": ["Fighting","Dark"],  "base_hp": 95,  "base_atk": 124, "base_def": 78,  "base_spa": 69,  "base_spd": 71,  "base_spe": 58},
+    {"name": "Klefki",          "dex_number": 707, "types": ["Steel","Fairy"],    "base_hp": 57,  "base_atk": 80,  "base_def": 91,  "base_spa": 80,  "base_spd": 87,  "base_spe": 75},
+    {"name": "Vivillon",        "dex_number": 666, "types": ["Bug","Flying"],     "base_hp": 80,  "base_atk": 52,  "base_def": 50,  "base_spa": 90,  "base_spd": 50,  "base_spe": 89},
+    {"name": "Drampa",          "dex_number": 780, "types": ["Normal","Dragon"],  "base_hp": 78,  "base_atk": 60,  "base_def": 85,  "base_spa": 135, "base_spd": 91,  "base_spe": 36},
+    {"name": "Drampa-Mega",    "dex_number": 780, "types": ["Normal","Dragon"],  "base_hp": 78,  "base_atk": 85,  "base_def": 110, "base_spa": 160, "base_spd": 116, "base_spe": 36},
+    # ── Alola ──────────────────────────────────────────────────────────────
+    {"name": "Incineroar",      "dex_number": 727, "types": ["Fire","Dark"],      "base_hp": 95,  "base_atk": 115, "base_def": 90,  "base_spa": 80,  "base_spd": 90,  "base_spe": 60},
+    {"name": "Ninetales-Alola", "dex_number": 38,  "types": ["Ice","Fairy"],      "base_hp": 73,  "base_atk": 67,  "base_def": 75,  "base_spa": 81,  "base_spd": 100, "base_spe": 109},
+    {"name": "Mimikyu",         "dex_number": 778, "types": ["Ghost","Fairy"],    "base_hp": 55,  "base_atk": 90,  "base_def": 80,  "base_spa": 50,  "base_spd": 105, "base_spe": 96},
+    {"name": "Kommo-o",         "dex_number": 784, "types": ["Dragon","Fighting"],"base_hp": 75,  "base_atk": 110, "base_def": 125, "base_spa": 100, "base_spd": 105, "base_spe": 85},
+    {"name": "Sneasler",        "dex_number": 903, "types": ["Fighting","Poison"],"base_hp": 80,  "base_atk": 130, "base_def": 60,  "base_spa": 40,  "base_spd": 80,  "base_spe": 120},
+    {"name": "Basculegion",     "dex_number": 902, "types": ["Water","Ghost"],    "base_hp": 120, "base_atk": 112, "base_def": 65,  "base_spa": 80,  "base_spd": 75,  "base_spe": 78},
+    {"name": "Wyrdeer",         "dex_number": 899, "types": ["Normal","Psychic"], "base_hp": 103, "base_atk": 105, "base_def": 72,  "base_spa": 105, "base_spd": 75,  "base_spe": 65},
+    {"name": "Kleavor",         "dex_number": 900, "types": ["Bug","Rock"],       "base_hp": 70,  "base_atk": 135, "base_def": 95,  "base_spa": 45,  "base_spd": 70,  "base_spe": 85},
+    {"name": "Ursaluna",        "dex_number": 901, "types": ["Ground","Normal"],  "base_hp": 130, "base_atk": 140, "base_def": 105, "base_spa": 45,  "base_spd": 80,  "base_spe": 50},
+    {"name": "Overqwil",        "dex_number": 904, "types": ["Dark","Poison"],    "base_hp": 85,  "base_atk": 115, "base_def": 95,  "base_spa": 65,  "base_spd": 65,  "base_spe": 85},
+    {"name": "Arcanine-Hisui",  "dex_number": 59,  "types": ["Fire","Rock"],      "base_hp": 95,  "base_atk": 115, "base_def": 80,  "base_spa": 95,  "base_spd": 80,  "base_spe": 90},
+    {"name": "Electrode-Hisui", "dex_number": 101, "types": ["Electric","Grass"], "base_hp": 60,  "base_atk": 50,  "base_def": 70,  "base_spa": 80,  "base_spd": 80,  "base_spe": 150},
+    {"name": "Typhlosion-Hisui","dex_number": 157, "types": ["Fire","Ghost"],     "base_hp": 78,  "base_atk": 84,  "base_def": 78,  "base_spa": 109, "base_spd": 85,  "base_spe": 100},
+    {"name": "Samurott-Hisui",  "dex_number": 503, "types": ["Water","Dark"],     "base_hp": 90,  "base_atk": 108, "base_def": 80,  "base_spa": 100, "base_spd": 65,  "base_spe": 85},
+    {"name": "Lilligant-Hisui", "dex_number": 549, "types": ["Grass","Fighting"], "base_hp": 70,  "base_atk": 105, "base_def": 75,  "base_spa": 50,  "base_spd": 75,  "base_spe": 105},
+    {"name": "Zoroark-Hisui",   "dex_number": 571, "types": ["Normal","Ghost"],   "base_hp": 55,  "base_atk": 100, "base_def": 60,  "base_spa": 125, "base_spd": 60,  "base_spe": 110},
+    {"name": "Braviary-Hisui",  "dex_number": 628, "types": ["Psychic","Flying"], "base_hp": 110, "base_atk": 83,  "base_def": 70,  "base_spa": 112, "base_spd": 70,  "base_spe": 65},
+    {"name": "Goodra-Hisui",    "dex_number": 706, "types": ["Steel","Dragon"],   "base_hp": 80,  "base_atk": 100, "base_def": 100, "base_spa": 110, "base_spd": 150, "base_spe": 60},
+    {"name": "Avalugg-Hisui",   "dex_number": 713, "types": ["Ice","Rock"],       "base_hp": 95,  "base_atk": 127, "base_def": 184, "base_spa": 34,  "base_spd": 36,  "base_spe": 38},
+    {"name": "Decidueye-Hisui", "dex_number": 724, "types": ["Grass","Fighting"], "base_hp": 88,  "base_atk": 112, "base_def": 80,  "base_spa": 95,  "base_spd": 95,  "base_spe": 60},
+    {"name": "Crabominable",    "dex_number": 740, "types": ["Fighting","Ice"],   "base_hp": 97,  "base_atk": 132, "base_def": 77,  "base_spa": 62,  "base_spd": 67,  "base_spe": 43},
+    {"name": "Crabominable-Mega","dex_number": 740,"types": ["Fighting","Ice"],   "base_hp": 97,  "base_atk": 157, "base_def": 122, "base_spa": 62,  "base_spd": 107, "base_spe": 33},
+    # ── Galar ──────────────────────────────────────────────────────────────
+    {"name": "Corviknight",     "dex_number": 823, "types": ["Flying","Steel"],   "base_hp": 98,  "base_atk": 87,  "base_def": 105, "base_spa": 53,  "base_spd": 85,  "base_spe": 67},
+    {"name": "Hatterene",       "dex_number": 858, "types": ["Psychic","Fairy"],  "base_hp": 57,  "base_atk": 90,  "base_def": 95,  "base_spa": 136, "base_spd": 103, "base_spe": 29},
+    {"name": "Dragapult",       "dex_number": 887, "types": ["Dragon","Ghost"],   "base_hp": 88,  "base_atk": 120, "base_def": 75,  "base_spa": 100, "base_spd": 75,  "base_spe": 142},
+    {"name": "Morpeko",         "dex_number": 877, "types": ["Electric","Dark"],  "base_hp": 58,  "base_atk": 95,  "base_def": 58,  "base_spa": 70,  "base_spd": 58,  "base_spe": 97},
+    {"name": "Sandaconda",      "dex_number": 844, "types": ["Ground"],           "base_hp": 72,  "base_atk": 107, "base_def": 125, "base_spa": 65,  "base_spd": 70,  "base_spe": 71},
+    {"name": "Flapple",         "dex_number": 841, "types": ["Grass","Dragon"],   "base_hp": 70,  "base_atk": 110, "base_def": 80,  "base_spa": 95,  "base_spd": 60,  "base_spe": 70},
+    {"name": "Appletun",        "dex_number": 842, "types": ["Grass","Dragon"],   "base_hp": 110, "base_atk": 85,  "base_def": 80,  "base_spa": 100, "base_spd": 80,  "base_spe": 30},
+    # ── Paldea ─────────────────────────────────────────────────────────────
+    {"name": "Meowscarada",     "dex_number": 908, "types": ["Grass","Dark"],     "base_hp": 76,  "base_atk": 110, "base_def": 70,  "base_spa": 81,  "base_spd": 70,  "base_spe": 123},
+    {"name": "Skeledirge",      "dex_number": 909, "types": ["Fire","Ghost"],     "base_hp": 104, "base_atk": 75,  "base_def": 100, "base_spa": 110, "base_spd": 75,  "base_spe": 66},
+    {"name": "Quaquaval",       "dex_number": 910, "types": ["Water","Fighting"], "base_hp": 85,  "base_atk": 120, "base_def": 80,  "base_spa": 85,  "base_spd": 75,  "base_spe": 85},
+    {"name": "Maushold",        "dex_number": 925, "types": ["Normal"],           "base_hp": 74,  "base_atk": 75,  "base_def": 70,  "base_spa": 65,  "base_spd": 75,  "base_spe": 111},
+    {"name": "Garganacl",       "dex_number": 962, "types": ["Rock"],             "base_hp": 100, "base_atk": 100, "base_def": 130, "base_spa": 45,  "base_spd": 90,  "base_spe": 35},
+    {"name": "Armarouge",       "dex_number": 936, "types": ["Fire","Psychic"],   "base_hp": 85,  "base_atk": 60,  "base_def": 100, "base_spa": 125, "base_spd": 80,  "base_spe": 75},
+    {"name": "Ceruledge",       "dex_number": 937, "types": ["Fire","Ghost"],     "base_hp": 75,  "base_atk": 125, "base_def": 80,  "base_spa": 60,  "base_spd": 100, "base_spe": 85},
+    {"name": "Bellibolt",       "dex_number": 939, "types": ["Electric"],         "base_hp": 109, "base_atk": 64,  "base_def": 91,  "base_spa": 103, "base_spd": 83,  "base_spe": 45},
+    {"name": "Scovillain",      "dex_number": 952, "types": ["Grass","Fire"],     "base_hp": 65,  "base_atk": 108, "base_def": 80,  "base_spa": 107, "base_spd": 80,  "base_spe": 75},
+    {"name": "Scovillain-Mega", "dex_number": 952, "types": ["Grass","Fire"],     "base_hp": 65,  "base_atk": 138, "base_def": 85,  "base_spa": 138, "base_spd": 85,  "base_spe": 75},
+    {"name": "Espathra",        "dex_number": 956, "types": ["Psychic"],          "base_hp": 95,  "base_atk": 60,  "base_def": 60,  "base_spa": 101, "base_spd": 60,  "base_spe": 105},
+    {"name": "Tinkaton",        "dex_number": 959, "types": ["Fairy","Steel"],    "base_hp": 85,  "base_atk": 75,  "base_def": 175, "base_spa": 55,  "base_spd": 65,  "base_spe": 94},
+    {"name": "Palafin",         "dex_number": 964, "types": ["Water"],            "base_hp": 100, "base_atk": 160, "base_def": 97,  "base_spa": 106, "base_spd": 87,  "base_spe": 100},
+    {"name": "Orthworm",        "dex_number": 968, "types": ["Steel"],            "base_hp": 70,  "base_atk": 85,  "base_def": 145, "base_spa": 60,  "base_spd": 55,  "base_spe": 40},
+    {"name": "Glimmora",        "dex_number": 970, "types": ["Rock","Poison"],    "base_hp": 83,  "base_atk": 55,  "base_def": 90,  "base_spa": 130, "base_spd": 90,  "base_spe": 86},
+    {"name": "Glimmora-Mega",   "dex_number": 970, "types": ["Rock","Poison"],    "base_hp": 83,  "base_atk": 90,  "base_def": 105, "base_spa": 150, "base_spd": 96,  "base_spe": 101},
+    {"name": "Farigiraf",       "dex_number": 981, "types": ["Normal","Psychic"], "base_hp": 120, "base_atk": 90,  "base_def": 70,  "base_spa": 90,  "base_spd": 70,  "base_spe": 60},
+    {"name": "Kingambit",       "dex_number": 983, "types": ["Dark","Steel"],     "base_hp": 100, "base_atk": 135, "base_def": 120, "base_spa": 60,  "base_spd": 85,  "base_spe": 50},
+    {"name": "Sinistcha",       "dex_number": 1013,"types": ["Ghost","Grass"],    "base_hp": 71,  "base_atk": 60,  "base_def": 106, "base_spa": 121, "base_spd": 80,  "base_spe": 70},
+    {"name": "Archaludon",      "dex_number": 1018,"types": ["Steel","Dragon"],   "base_hp": 90,  "base_atk": 105, "base_def": 130, "base_spa": 125, "base_spd": 65,  "base_spe": 85},
+    {"name": "Hydrapple",       "dex_number": 1019,"types": ["Grass","Dragon"],   "base_hp": 106, "base_atk": 80,  "base_def": 110, "base_spa": 120, "base_spd": 80,  "base_spe": 44},
+]
+
+SPREAD_DATA = [
+    # ── S Tier ─────────────────────────────────────────────────────────────
+    # Kingambit — 3 common builds
+    {"pokemon_name": "Kingambit",
+     "label": "Bulky Standard (Defiant)", "nature": "Adamant",
+     "item": "Chople Berry", "ability": "Defiant",
+     "moves": ["Kowtow Cleave", "Iron Head", "Sucker Punch", "Protect"],
+     "sp_hp": 32, "sp_atk": 32, "sp_def": 2, "sp_spa": 0, "sp_spd": 0, "sp_spe": 0,
+     "notes": "32/32/2 is the standard. 2 Def lets it survive Close Combat from Jolly Sneasler."},
+
+    {"pokemon_name": "Kingambit",
+     "label": "Fast (Focus Sash)", "nature": "Jolly",
+     "item": "Focus Sash", "ability": "Defiant",
+     "moves": ["Iron Head", "Low Kick", "Sucker Punch", "Protect"],
+     "sp_hp": 1, "sp_atk": 32, "sp_def": 1, "sp_spa": 0, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Jolly + 32 Spe outspeeds bulky variants. Sash lets it play recklessly."},
+
+    {"pokemon_name": "Kingambit",
+     "label": "Trick Room (Supreme Overlord)", "nature": "Brave",
+     "item": "Black Glasses", "ability": "Supreme Overlord",
+     "moves": ["Kowtow Cleave", "Iron Head", "Sucker Punch", "Protect"],
+     "sp_hp": 32, "sp_atk": 32, "sp_def": 2, "sp_spa": 0, "sp_spd": 0, "sp_spe": 0,
+     "notes": "Brave nature minimises speed for Trick Room. Supreme Overlord stacks Attack per KO."},
+
+    # Sneasler — 3 common builds
+    {"pokemon_name": "Sneasler",
+     "label": "Unburden Standard", "nature": "Jolly",
+     "item": "White Herb", "ability": "Unburden",
+     "moves": ["Dire Claw", "Close Combat", "Fake Out", "Protect"],
+     "sp_hp": 2, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 32,
+     "notes": "White Herb triggers Unburden on Intimidate, doubling speed."},
+
+    {"pokemon_name": "Sneasler",
+     "label": "Unburden Coaching", "nature": "Jolly",
+     "item": "White Herb", "ability": "Unburden",
+     "moves": ["Dire Claw", "Close Combat", "Fake Out", "Coaching"],
+     "sp_hp": 2, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Coaching boosts ally Attack and Defense. Same offensive threat."},
+
+    {"pokemon_name": "Sneasler",
+     "label": "Physically Bulky", "nature": "Adamant",
+     "item": "White Herb", "ability": "Unburden",
+     "moves": ["Dire Claw", "Close Combat", "Fake Out", "Protect"],
+     "sp_hp": 32, "sp_atk": 0, "sp_def": 28, "sp_spa": 0, "sp_spd": 0, "sp_spe": 6,
+     "notes": "32 HP / 28 Def survives Aerodactyl Dual Wingbeat. Adamant trades speed for power."},
+
+    # Basculegion
+    {"pokemon_name": "Basculegion",
+     "label": "Choice Scarf Adaptability", "nature": "Adamant",
+     "item": "Choice Scarf", "ability": "Adaptability",
+     "moves": ["Wave Crash", "Last Respects", "Flip Turn", "Aqua Jet"],
+     "sp_hp": 2, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Primary build (91% Adaptability usage). Adaptability boosts STAB by 2x. Scarf outspeeds most leads. Last Respects scales with fainted teammates."},
+
+    {"pokemon_name": "Basculegion",
+     "label": "Focus Sash Late-Game", "nature": "Adamant",
+     "item": "Focus Sash", "ability": "Adaptability",
+     "moves": ["Liquidation", "Last Respects", "Aqua Jet", "Protect"],
+     "sp_hp": 2, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Sash guarantees survival to use Protect or Aqua Jet. Liquidation as reliable Water STAB before Last Respects is charged."},
+
+    {"pokemon_name": "Basculegion",
+     "label": "Swift Swim Rain Sweeper", "nature": "Adamant",
+     "item": "Mystic Water", "ability": "Swift Swim",
+     "moves": ["Wave Crash", "Last Respects", "Aqua Jet", "Protect"],
+     "sp_hp": 0, "sp_atk": 32, "sp_def": 1, "sp_spa": 0, "sp_spd": 1, "sp_spe": 32,
+     "notes": "Niche Swift Swim variant (8% usage) for dedicated rain teams. Life Orb + Swift Swim doubles speed and power in rain."},
+
+    # Charizard-Mega-Y — 2 builds
+    {"pokemon_name": "Charizard-Mega-Y",
+     "label": "Max SpA Timid", "nature": "Timid",
+     "item": "Charizardite Y", "ability": "Drought",
+     "moves": ["Heat Wave", "Solar Beam", "Air Slash", "Protect"],
+     "sp_hp": 2, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Standard. Drought auto-casts Solar Beam. Max speed outspeeds most unboosted threats."},
+
+    {"pokemon_name": "Charizard-Mega-Y",
+     "label": "Bulky Modest", "nature": "Modest",
+     "item": "Charizardite Y", "ability": "Drought",
+     "moves": ["Heat Wave", "Solar Beam", "Air Slash", "Protect"],
+     "sp_hp": 28, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 6, "sp_spe": 0,
+     "notes": "More SpA and bulk than Timid. Pairs with Tailwind support."},
+
+    # Floette-Mega — 2 builds
+    {"pokemon_name": "Floette-Mega",
+     "label": "Max Speed Timid", "nature": "Timid",
+     "item": "Floettite", "ability": "Fairy Aura",
+     "moves": ["Moonblast", "Dazzling Gleam", "Psychic", "Protect"],
+     "sp_hp": 2, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Standard. Fairy Aura boosts Fairy moves for the whole field by 33%."},
+
+    {"pokemon_name": "Floette-Mega",
+     "label": "Calm Mind Timid", "nature": "Timid",
+     "item": "Floettite", "ability": "Fairy Aura",
+     "moves": ["Moonblast", "Dazzling Gleam", "Calm Mind", "Protect"],
+     "sp_hp": 2, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Calm Mind variant for longer games. Replaces coverage for setup."},
+
+    # ── A Tier ─────────────────────────────────────────────────────────────
+    # Aerodactyl (base) + Mega — 3 builds total
+    {"pokemon_name": "Aerodactyl",
+     "label": "Unnerve Support", "nature": "Jolly",
+     "item": "Focus Sash", "ability": "Unnerve",
+     "moves": ["Rock Slide", "Dual Wingbeat", "Tailwind", "Protect"],
+     "sp_hp": 2, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Unnerve blocks berry activation (Sitrus, Weakness Policy). Fastest natural setter."},
+
+    {"pokemon_name": "Aerodactyl-Mega",
+     "label": "Doubles Standard", "nature": "Jolly",
+     "item": "Aerodactylite", "ability": "Tough Claws",
+     "moves": ["Rock Slide", "Dual Wingbeat", "Tailwind", "Protect"],
+     "sp_hp": 16, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 18,
+     "notes": "16/32/18 is the benchmark standard for Mega. Tough Claws boosts contact moves."},
+
+    {"pokemon_name": "Aerodactyl-Mega",
+     "label": "Bulky Tailwind", "nature": "Jolly",
+     "item": "Aerodactylite", "ability": "Tough Claws",
+     "moves": ["Rock Slide", "Dual Wingbeat", "Tailwind", "Protect"],
+     "sp_hp": 32, "sp_atk": 0, "sp_def": 0, "sp_spa": 0, "sp_spd": 2, "sp_spe": 32,
+     "notes": "Max HP and Speed. Sacrifices Attack bulk for survivability."},
+
+    # Garchomp — 3 builds
+    {"pokemon_name": "Garchomp",
+     "label": "Bulky Sitrus Berry", "nature": "Adamant",
+     "item": "Sitrus Berry", "ability": "Rough Skin",
+     "moves": ["Dragon Claw", "Earthquake", "Rock Slide", "Protect"],
+     "sp_hp": 32, "sp_atk": 18, "sp_def": 1, "sp_spa": 0, "sp_spd": 1, "sp_spe": 12,
+     "notes": "Most common VGC spread. Sitrus heals off chip. 12 Spe creeps other bulky Garchomps."},
+
+    {"pokemon_name": "Garchomp",
+     "label": "Offensive Focus Sash", "nature": "Jolly",
+     "item": "Focus Sash", "ability": "Rough Skin",
+     "moves": ["Dragon Claw", "Earthquake", "Rock Slide", "Protect"],
+     "sp_hp": 2, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Sash guarantees survival. Max speed ties opposing Garchomp and outspeeds most threats."},
+
+    {"pokemon_name": "Garchomp",
+     "label": "Choice Scarf", "nature": "Jolly",
+     "item": "Choice Scarf", "ability": "Rough Skin",
+     "moves": ["Dragon Claw", "Earthquake", "Rock Slide", "Stomping Tantrum"],
+     "sp_hp": 2, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Scarf makes Garchomp the fastest Ground-type in the format."},
+
+    {"pokemon_name": "Aegislash",
+     "label": "Spell Tag Physical", "nature": "Jolly",
+     "item": "Spell Tag", "ability": "Stance Change",
+     "moves": ["Iron Head", "Shadow Claw", "Shadow Sneak", "King's Shield"],
+     "sp_hp": 32, "sp_atk": 32, "sp_spe": 2, "sp_def": 0, "sp_spa": 0, "sp_spd": 0,
+     "notes": "Game8 recommended build. Spell Tag boosts Ghost moves. 2 Spe creeps slow Aegislash mirrors. King's Shield reverts to bulky Shield Forme."},
+
+    {"pokemon_name": "Aegislash",
+     "label": "Swords Dance Setup", "nature": "Jolly",
+     "item": "Colbur Berry", "ability": "Stance Change",
+     "moves": ["Swords Dance", "Iron Head", "Shadow Sneak", "King's Shield"],
+     "sp_hp": 32, "sp_atk": 32, "sp_spe": 2, "sp_def": 0, "sp_spa": 0, "sp_spd": 0,
+     "notes": "Swords Dance in Shield Forme for +2 Atk, then sweep. Colbur Berry resists Dark-type KO attempts."},
+
+    # Incineroar — 3 builds
+    {"pokemon_name": "Incineroar",
+     "label": "Bulky Support (Sitrus)", "nature": "Careful",
+     "item": "Sitrus Berry", "ability": "Intimidate",
+     "moves": ["Fake Out", "Parting Shot", "Helping Hand", "Flare Blitz"],
+     "sp_hp": 32, "sp_atk": 0, "sp_def": 16, "sp_spa": 0, "sp_spd": 18, "sp_spe": 0,
+     "notes": "Game8 standard. 32/16/18 maximises bulk while maintaining offensive presence."},
+
+    {"pokemon_name": "Incineroar",
+     "label": "Chople Berry Bulky", "nature": "Careful",
+     "item": "Chople Berry", "ability": "Intimidate",
+     "moves": ["Fake Out", "Parting Shot", "Knock Off", "Flare Blitz"],
+     "sp_hp": 32, "sp_atk": 0, "sp_def": 2, "sp_spa": 0, "sp_spd": 32, "sp_spe": 0,
+     "notes": "Chople Berry halves Fighting-type damage, letting Incineroar survive Close Combat or High Horsepower. Max SpD for special bulk."},
+
+    {"pokemon_name": "Incineroar",
+     "label": "Offensive Adamant", "nature": "Adamant",
+     "item": "Sitrus Berry", "ability": "Intimidate",
+     "moves": ["Fake Out", "Parting Shot", "Flare Blitz", "Close Combat"],
+     "sp_hp": 32, "sp_atk": 32, "sp_def": 2, "sp_spa": 0, "sp_spd": 0, "sp_spe": 0,
+     "notes": "Trades SpD investment for max Attack. Flare Blitz + Close Combat coverage."},
+
+    {"pokemon_name": "Gengar-Mega",
+     "label": "Shadow Tag Attacker", "nature": "Timid",
+     "item": "Gengarite", "ability": "Shadow Tag",
+     "moves": ["Shadow Ball", "Sludge Bomb", "Focus Blast", "Protect"],
+     "sp_hp": 4, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 0, "sp_spe": 30,
+     "notes": "Traps opponents with Shadow Tag, removes their escape options"},
+
+    {"pokemon_name": "Sylveon",
+     "label": "Pixilate Hyper Voice", "nature": "Timid",
+     "item": "Fairy Feather", "ability": "Pixilate",
+     "moves": ["Hyper Voice", "Shadow Ball", "Mystical Fire", "Protect"],
+     "sp_hp": 20, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 14, "sp_spe": 0,
+     "notes": "Pixilate turns Hyper Voice into Fairy-type, hitting both foes. Fairy Feather is the legal Fairy-type boost item. Mystical Fire covers Steel-types."},
+
+    {"pokemon_name": "Sylveon",
+     "label": "Calm Mind Setup", "nature": "Timid",
+     "item": "Leftovers", "ability": "Pixilate",
+     "moves": ["Hyper Voice", "Shadow Ball", "Calm Mind", "Protect"],
+     "sp_hp": 32, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 2, "sp_spe": 0,
+     "notes": "Setup variant for longer games. Calm Mind boosts SpA and SpD; Leftovers provides passive recovery."},
+
+    # ── B+ Tier ────────────────────────────────────────────────────────────
+    {"pokemon_name": "Archaludon",
+     "label": "Stamina Leftovers", "nature": "Modest",
+     "item": "Leftovers", "ability": "Stamina",
+     "moves": ["Flash Cannon", "Electro Shot", "Draco Meteor", "Protect"],
+     "sp_hp": 32, "sp_def": 1, "sp_spa": 32, "sp_spd": 1, "sp_atk": 0, "sp_spe": 0,
+     "notes": "Game8 bulky offense build. Stamina raises Defense each hit; Leftovers provides passive recovery. Electro Shot charges instantly in rain."},
+
+    {"pokemon_name": "Corviknight",
+     "label": "Physical Wall", "nature": "Impish",
+     "item": "Sitrus Berry", "ability": "Mirror Armor",
+     "moves": ["Iron Head", "U-turn", "Body Press", "Roost"],
+     "sp_hp": 32, "sp_def": 32, "sp_spe": 2, "sp_atk": 0, "sp_spa": 0, "sp_spd": 0,
+     "notes": "Game8 ★★★★★ build. Mirror Armor reflects stat drops. Body Press scales with Defense. Roost heals. 2 Spe to outspeed slow mirrors."},
+
+    {"pokemon_name": "Dragonite",
+     "label": "Multiscale Dragonite", "nature": "Adamant",
+     "item": "Lum Berry", "ability": "Multiscale",
+     "moves": ["Extreme Speed", "Dragon Claw", "Fire Punch", "Protect"],
+     "sp_hp": 4, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 30,
+     "notes": "Multiscale tanks one hit, Extreme Speed is priority"},
+
+    {"pokemon_name": "Farigiraf",
+     "label": "Trick Room Setter", "nature": "Sassy",
+     "item": "Sitrus Berry", "ability": "Armor Tail",
+     "moves": ["Trick Room", "Psychic", "Hyper Voice", "Helping Hand"],
+     "sp_hp": 32, "sp_atk": 0, "sp_def": 2, "sp_spa": 32, "sp_spd": 0, "sp_spe": 0,
+     "notes": "Armor Tail blocks priority; Trick Room enables slow powerhouses"},
+
+    {"pokemon_name": "Froslass-Mega",
+     "label": "Snow Warning Attacker", "nature": "Timid",
+     "item": "Froslassite", "ability": "Snow Warning",
+     "moves": ["Blizzard", "Shadow Ball", "Ice Shard", "Protect"],
+     "sp_hp": 4, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 0, "sp_spe": 30,
+     "notes": "Sets Snow to give Blizzard perfect accuracy"},
+
+    {"pokemon_name": "Glimmora-Mega",
+     "label": "Toxic Debris Setter", "nature": "Timid",
+     "item": "Glimmoranite", "ability": "Toxic Debris",
+     "moves": ["Sludge Bomb", "Power Gem", "Energy Ball", "Protect"],
+     "sp_hp": 4, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 0, "sp_spe": 30,
+     "notes": "Toxic Debris scatters Toxic Spikes when hit by physical moves"},
+
+    {"pokemon_name": "Maushold",
+     "label": "Friend Guard Support", "nature": "Jolly",
+     "item": "Mental Herb", "ability": "Friend Guard",
+     "moves": ["Super Fang", "Follow Me", "Taunt", "Protect"],
+     "sp_hp": 32, "sp_def": 2, "sp_spe": 32, "sp_atk": 0, "sp_spa": 0, "sp_spd": 0,
+     "notes": "Game8 recommended build. Friend Guard reduces ally damage by 25%. Mental Herb one-time blocks Taunt/Encore. Super Fang halves any foe HP regardless of bulk."},
+
+    {"pokemon_name": "Milotic",
+     "label": "Marvel Scale Bulk", "nature": "Modest",
+     "item": "Sitrus Berry", "ability": "Marvel Scale",
+     "moves": ["Surf", "Ice Beam", "Recover", "Protect"],
+     "sp_hp": 32, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 2, "sp_spe": 0,
+     "notes": "Marvel Scale activates on any status (opponent's burn, paralysis, etc.), boosting Defense by 1.5×. Sitrus Berry provides reliable recovery in-game."},
+
+    {"pokemon_name": "Rotom-Wash",
+     "label": "Defensive Rotom-W", "nature": "Bold",
+     "item": "Sitrus Berry", "ability": "Levitate",
+     "moves": ["Hydro Pump", "Thunderbolt", "Will-O-Wisp", "Protect"],
+     "sp_hp": 32, "sp_atk": 0, "sp_def": 16, "sp_spa": 16, "sp_spd": 2, "sp_spe": 0,
+     "notes": "Will-O-Wisp cripples physical attackers, immune to Ground via Levitate"},
+
+    {"pokemon_name": "Scovillain-Mega",
+     "label": "Spicy Spray Attacker", "nature": "Naive",
+     "item": "Scovillainite", "ability": "Spicy Spray",
+     "moves": ["Flamethrower", "Energy Ball", "Lava Plume", "Protect"],
+     "sp_hp": 4, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 0, "sp_spe": 30,
+     "notes": "Spicy Spray burns all attackers that make contact"},
+
+    {"pokemon_name": "Sinistcha",
+     "label": "Hospitality Support", "nature": "Sassy",
+     "item": "Sitrus Berry", "ability": "Hospitality",
+     "moves": ["Shadow Ball", "Energy Ball", "Pollen Puff", "Protect"],
+     "sp_hp": 32, "sp_atk": 0, "sp_def": 2, "sp_spa": 32, "sp_spd": 0, "sp_spe": 0,
+     "notes": "Hospitality heals ally on entry; Pollen Puff heals ally or damages foe"},
+
+    {"pokemon_name": "Tyranitar-Mega",
+     "label": "Sand Stream Physical", "nature": "Adamant",
+     "item": "Tyranitarite", "ability": "Sand Stream",
+     "moves": ["Rock Slide", "Crunch", "Earthquake", "Protect"],
+     "sp_hp": 28, "sp_atk": 32, "sp_def": 6, "sp_spa": 0, "sp_spd": 0, "sp_spe": 0,
+     "notes": "Sets Sand which boosts Rock-type SpDef by 50%"},
+
+    {"pokemon_name": "Whimsicott",
+     "label": "Prankster Tailwind", "nature": "Timid",
+     "item": "Focus Sash", "ability": "Prankster",
+     "moves": ["Tailwind", "Moonblast", "Encore", "Helping Hand"],
+     "sp_hp": 4, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 0, "sp_spe": 30,
+     "notes": "Prankster gives +1 priority to Tailwind and Encore"},
+
+    # ── Weather Setters ────────────────────────────────────────────────────
+    {"pokemon_name": "Pelipper",
+     "label": "Rain Setter", "nature": "Timid",
+     "item": "Focus Sash", "ability": "Drizzle",
+     "moves": ["Muddy Water", "Hurricane", "Tailwind", "Protect"],
+     "sp_hp": 2, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Game8 recommended build. Focus Sash ensures Pelipper survives to set rain. Muddy Water hits both foes and may lower Accuracy. No weather rocks in this format — rain lasts 5 turns."},
+
+    {"pokemon_name": "Politoed",
+     "label": "Rain Setter Bulky", "nature": "Calm",
+     "item": "Mystic Water", "ability": "Drizzle",
+     "moves": ["Surf", "Ice Beam", "Icy Wind", "Protect"],
+     "sp_hp": 32, "sp_atk": 0, "sp_def": 2, "sp_spa": 32, "sp_spd": 0, "sp_spe": 0,
+     "notes": "Bulkier alternative rain setter. Mystic Water boosts Water moves. Icy Wind controls opponent speed."},
+
+    {"pokemon_name": "Torkoal",
+     "label": "Drought Sun Setter", "nature": "Quiet",
+     "item": "Charcoal", "ability": "Drought",
+     "moves": ["Eruption", "Heat Wave", "Earth Power", "Protect"],
+     "sp_hp": 32, "sp_def": 2, "sp_spa": 32, "sp_atk": 0, "sp_spd": 0, "sp_spe": 0,
+     "notes": "Game8 standard. Charcoal boosts Fire moves. Eruption is strongest at full HP. No weather rocks in this format — sun lasts 5 turns."},
+
+    {"pokemon_name": "Ninetales-Alola",
+     "label": "Aurora Veil Support", "nature": "Timid",
+     "item": "Babiri Berry", "ability": "Snow Warning",
+     "moves": ["Aurora Veil", "Blizzard", "Encore", "Moonblast"],
+     "sp_hp": 4, "sp_atk": 0, "sp_def": 0, "sp_spa": 30, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Game8 recommended build. Babiri Berry resists Steel (common threat). Aurora Veil reduces damage for 5 turns in Snow. Encore traps opponents in bad moves."},
+
+    # ── Trick Room ─────────────────────────────────────────────────────────
+    {"pokemon_name": "Hatterene",
+     "label": "Trick Room Focus Sash", "nature": "Quiet",
+     "item": "Focus Sash", "ability": "Magic Bounce",
+     "moves": ["Trick Room", "Dazzling Gleam", "Calm Mind", "Psychic"],
+     "sp_hp": 2, "sp_spa": 32, "sp_spd": 32, "sp_atk": 0, "sp_def": 0, "sp_spe": 0,
+     "notes": "Game8 build. Focus Sash ensures Hatterene survives to set Trick Room. Magic Bounce reflects opposing Trick Room. Calm Mind for extended setup."},
+
+    {"pokemon_name": "Reuniclus",
+     "label": "Trick Room Attacker", "nature": "Quiet",
+     "item": "TwistedSpoon", "ability": "Magic Guard",
+     "moves": ["Psychic", "Shadow Ball", "Focus Blast", "Trick Room"],
+     "sp_hp": 32, "sp_atk": 0, "sp_def": 2, "sp_spa": 32, "sp_spd": 0, "sp_spe": 0,
+     "notes": "Magic Guard blocks chip damage. TwistedSpoon boosts Psychic moves. Self-sets Trick Room if setter faints."},
+
+    {"pokemon_name": "Conkeldurr",
+     "label": "Guts Doubles", "nature": "Adamant",
+     "item": "Sitrus Berry", "ability": "Guts",
+     "moves": ["Drain Punch", "Mach Punch", "Knock Off", "Wide Guard"],
+     "sp_hp": 32, "sp_atk": 32, "sp_def": 2, "sp_spa": 0, "sp_spd": 0, "sp_spe": 0,
+     "notes": "Game8 build. Guts activates from opponent burn/paralysis for 1.5× Atk boost. Drain Punch for recovery. Mach Punch priority. Wide Guard blocks spread moves."},
+
+    # ── Additional Competitive ──────────────────────────────────────────────
+    {"pokemon_name": "Dragapult",
+     "label": "Infiltrator Status Lead", "nature": "Timid",
+     "item": "Focus Sash", "ability": "Infiltrator",
+     "moves": ["Hex", "Draco Meteor", "Thunder Wave", "Will-O-Wisp"],
+     "sp_hp": 2, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Game8 build. Infiltrator bypasses Substitute and screens. Thunder Wave or Will-O-Wisp a target, then Hex doubles in power against statused foes."},
+
+    {"pokemon_name": "Weavile",
+     "label": "Focus Sash Hyper Offense", "nature": "Jolly",
+     "item": "Focus Sash", "ability": "Pressure",
+     "moves": ["Knock Off", "Triple Axel", "Low Kick", "Fake Out"],
+     "sp_hp": 2, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Game8 confirmed — Choice Band and Life Orb are not legal in this format. Focus Sash guarantees survival. Triple Axel is 3-hit Ice STAB, Low Kick hits heavy targets."},
+
+    {"pokemon_name": "Excadrill",
+     "label": "Sand Rush Sweeper", "nature": "Adamant",
+     "item": "Lum Berry", "ability": "Sand Rush",
+     "moves": ["Earthquake", "Iron Head", "Rock Slide", "Protect"],
+     "sp_hp": 4, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 30,
+     "notes": "Sand Rush doubles speed in Sandstorm. Lum Berry cures a burn or paralysis that would otherwise end the sweep."},
+
+    {"pokemon_name": "Volcarona",
+     "label": "Quiver Dance Sweeper", "nature": "Modest",
+     "item": "Sitrus Berry", "ability": "Flame Body",
+     "moves": ["Giga Drain", "Fiery Dance", "Quiver Dance", "Bug Buzz"],
+     "sp_hp": 31, "sp_atk": 0, "sp_def": 0, "sp_spa": 12, "sp_spd": 0, "sp_spe": 23,
+     "notes": "Game8 build. Quiver Dance boosts SpA/SpD/Spe. Fiery Dance has 50% chance to boost SpA further. Giga Drain self-sustain. Sitrus Berry for reliable recovery."},
+
+    {"pokemon_name": "Hydreigon",
+     "label": "Dragon Fang Special", "nature": "Modest",
+     "item": "Dragon Fang", "ability": "Levitate",
+     "moves": ["Draco Meteor", "Dark Pulse", "Flash Cannon", "Flamethrower"],
+     "sp_hp": 4, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 0, "sp_spe": 30,
+     "notes": "Choice Specs is not legal in this format. Dragon Fang boosts Draco Meteor. Full special coverage with Dark, Steel, and Fire."},
+
+    {"pokemon_name": "Kommo-o",
+     "label": "Clangorous Soul Setup", "nature": "Modest",
+     "item": "Dragon Fang", "ability": "Soundproof",
+     "moves": ["Clangorous Soul", "Clanging Scales", "Aura Sphere", "Protect"],
+     "sp_hp": 2, "sp_atk": 0, "sp_def": 0, "sp_spa": 32, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Game8 doubles build. Soundproof blocks opposing Snarls. Clangorous Soul boosts all stats. Dragon Fang boosts Clanging Scales. Aura Sphere for Fairy/Steel coverage."},
+
+    {"pokemon_name": "Meowscarada",
+     "label": "Choice Scarf Attacker", "nature": "Jolly",
+     "item": "Choice Scarf", "ability": "Protean",
+     "moves": ["Flower Trick", "Knock Off", "U-turn", "Close Combat"],
+     "sp_hp": 4, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 30,
+     "notes": "Flower Trick always crits; Protean changes type to move type"},
+
+    {"pokemon_name": "Tinkaton",
+     "label": "Focus Sash Support", "nature": "Jolly",
+     "item": "Focus Sash", "ability": "Mold Breaker",
+     "moves": ["Gigaton Hammer", "Play Rough", "Stealth Rock", "Encore"],
+     "sp_hp": 2, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Game8 build. Choice Band is not legal in this format. Focus Sash for survival. Gigaton Hammer for raw power. Stealth Rock + Encore for utility. Mold Breaker bypasses Sturdy and Disguise."},
+
+    {"pokemon_name": "Garchomp-Mega",
+     "label": "Sand Force Attacker", "nature": "Jolly",
+     "item": "Garchompite", "ability": "Sand Force",
+     "moves": ["Earthquake", "Dragon Claw", "Rock Slide", "Protect"],
+     "sp_hp": 4, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 30,
+     "notes": "Sand Force boosts Rock/Ground/Steel moves in Sandstorm"},
+
+    # ── New spreads from Game8 / Pikalytics ───────────────────────────────────
+    # Crabominable-Mega — confirmed Game8 build
+    {"pokemon_name": "Crabominable-Mega",
+     "label": "Trick Room Iron Fist", "nature": "Brave",
+     "item": "Crabominite", "ability": "Iron Fist",
+     "moves": ["Ice Hammer", "Drain Punch", "Mach Punch", "Protect"],
+     "sp_hp": 31, "sp_atk": 32, "sp_def": 2, "sp_spa": 0, "sp_spd": 1, "sp_spe": 0,
+     "notes": "Iron Fist boosts all punching moves by 1.2x. Ice Hammer + Drain Punch + Mach Punch all qualify. Brave + 0 Spe to move last under Trick Room."},
+
+    # Palafin — confirmed Game8 builds
+    {"pokemon_name": "Palafin",
+     "label": "Choice Scarf Zero To Hero", "nature": "Jolly",
+     "item": "Choice Scarf", "ability": "Zero To Hero",
+     "moves": ["Wave Crash", "Close Combat", "Ice Punch", "Flip Turn"],
+     "sp_hp": 2, "sp_atk": 32, "sp_def": 0, "sp_spa": 0, "sp_spd": 0, "sp_spe": 32,
+     "notes": "Zero To Hero transforms Palafin into Hero Form (160 Atk) on switch-out. Scarf + Hero Form outspeeds most unboosted threats."},
+
+    {"pokemon_name": "Palafin",
+     "label": "Bulk Up Setup", "nature": "Adamant",
+     "item": "Mystic Water", "ability": "Zero To Hero",
+     "moves": ["Drain Punch", "Bulk Up", "Jet Punch", "Taunt"],
+     "sp_hp": 32, "sp_atk": 32, "sp_def": 2, "sp_spa": 0, "sp_spd": 0, "sp_spe": 0,
+     "notes": "Setup variant. Jet Punch is priority Water STAB. Drain Punch heals while boosted. Taunt shuts down Trick Room and status moves."},
+]
+
+
+def seed(db):
+    from models import Pokemon, Spread
+
+    if db.query(Pokemon).count() > 0:
+        return
+
+    name_to_id: dict[str, int] = {}
+    for p in POKEMON_DATA:
+        obj = Pokemon(**p)
+        db.add(obj)
+        db.flush()
+        name_to_id[p["name"]] = obj.id
+
+    for s in SPREAD_DATA:
+        data = dict(s)
+        pname = data.pop("pokemon_name")
+        data["pokemon_id"] = name_to_id[pname]
+        data["is_custom"] = False
+        db.add(Spread(**data))
+
+    db.commit()
+
+
+def seed_pokemon(db):
+    """Seed Pokemon base stats, inserting any entries missing by name."""
+    from models import Pokemon
+    existing = {row.name for row in db.query(Pokemon.name).all()}
+    new_entries = [p for p in POKEMON_DATA if p["name"] not in existing]
+    if not new_entries:
+        return
+    for p in new_entries:
+        db.add(Pokemon(**p))
+    db.commit()
